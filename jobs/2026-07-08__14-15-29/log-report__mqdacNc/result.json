@@ -1,0 +1,109 @@
+{
+    "id": "54971dd5-4b40-402c-aa38-b110b175dd05",
+    "task_name": "dynamo/log-report",
+    "trial_name": "log-report__mqdacNc",
+    "trial_uri": "file:///Users/maanvi/Downloads/log-report/jobs/2026-07-08__14-15-29/log-report__mqdacNc",
+    "task_id": {
+        "path": "."
+    },
+    "source": null,
+    "task_checksum": "9945722d61fa8d94f0b5f2b34c16b51c66213452363f3537b73f2db25d4899ab",
+    "config": {
+        "task": {
+            "path": ".",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "log-report__mqdacNc",
+        "trials_dir": "jobs/2026-07-08__14-15-29",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "job_id": "f9abf4ad-94e5-49c6-b29a-22b46111a3c1"
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "exception_info": {
+        "exception_type": "RewardFileNotFoundError",
+        "exception_message": "No reward file found at jobs/2026-07-08__14-15-29/log-report__mqdacNc/verifier/reward.txt or jobs/2026-07-08__14-15-29/log-report__mqdacNc/verifier/reward.json",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/Users/maanvi/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/trial.py\", line 353, in run\n    await self._run()\n  File \"/Users/maanvi/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/single_step.py\", line 52, in _run\n    await self._run_verifier()\n  File \"/Users/maanvi/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/single_step.py\", line 105, in _run_verifier\n    self.result.verifier_result = await self._run_shared_verifier(\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n    )\n    ^\n  File \"/Users/maanvi/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/trial.py\", line 527, in _run_shared_verifier\n    return await asyncio.wait_for(\n           ^^^^^^^^^^^^^^^^^^^^^^^\n        verifier.verify(), timeout=timeout_sec\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/Users/maanvi/.local/share/uv/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/tasks.py\", line 507, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/Users/maanvi/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/verifier/verifier.py\", line 232, in verify\n    raise RewardFileNotFoundError(\n    ...<3 lines>...\n    )\nharbor.verifier.verifier.RewardFileNotFoundError: No reward file found at jobs/2026-07-08__14-15-29/log-report__mqdacNc/verifier/reward.txt or jobs/2026-07-08__14-15-29/log-report__mqdacNc/verifier/reward.json\n",
+        "occurred_at": "2026-07-08T14:15:36.774215"
+    },
+    "started_at": "2026-07-08T19:15:29.441080Z",
+    "finished_at": "2026-07-08T19:15:47.352526Z",
+    "environment_setup": {
+        "started_at": "2026-07-08T19:15:29.491448Z",
+        "finished_at": "2026-07-08T19:15:35.711012Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-07-08T19:15:35.711100Z",
+        "finished_at": "2026-07-08T19:15:35.711163Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-07-08T19:15:35.711265Z",
+        "finished_at": "2026-07-08T19:15:35.981064Z"
+    },
+    "verifier": {
+        "started_at": "2026-07-08T19:15:36.484735Z",
+        "finished_at": "2026-07-08T19:15:36.771330Z"
+    },
+    "step_results": null
+}

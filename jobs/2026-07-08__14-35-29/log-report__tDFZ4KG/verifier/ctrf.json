@@ -1,0 +1,56 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 4,
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1783539332.9281693,
+            "stop": 1783539332.9344645
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_total_requests",
+                "status": "passed",
+                "duration": 0.00028979199487366714,
+                "start": 1783539332.9328437,
+                "stop": 1783539332.9332352,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_unique_ips",
+                "status": "passed",
+                "duration": 0.00023279099332285114,
+                "start": 1783539332.9333103,
+                "stop": 1783539332.9336162,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_status_counts",
+                "status": "passed",
+                "duration": 0.00023770899861119688,
+                "start": 1783539332.9336812,
+                "stop": 1783539332.9339955,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_top_path",
+                "status": "passed",
+                "duration": 0.00024941700030467473,
+                "start": 1783539332.9340506,
+                "stop": 1783539332.934357,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

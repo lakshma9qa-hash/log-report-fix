@@ -1,0 +1,59 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 4,
+            "passed": 3,
+            "failed": 1,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1783540229.168418,
+            "stop": 1783540229.179412
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_total_requests",
+                "status": "passed",
+                "duration": 0.00031274999855668284,
+                "start": 1783540229.1735044,
+                "stop": 1783540229.1739452,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_unique_ips",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00036920800266670994,
+                "start": 1783540229.1740255,
+                "stop": 1783540229.17856,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_unique_ips():\n        \"\"\"instruction.md criterion 2: report['unique_ips'] equals the count of distinct client IPs.\"\"\"\n        ips, _, _ = _parse_log()\n        report = _load_report()\n>       assert report.get(\"unique_ips\") == len(set(ips))\nE       AssertionError: assert 999999 == 3\nE        +  where 999999 = <built-in method get of dict object at 0xffffb48bc840>('unique_ips')\nE        +    where <built-in method get of dict object at 0xffffb48bc840> = {'status_counts': {'200': 5, '401': 1}, 'top_path': '/index.html', 'total_requests': 6, 'unique_ips': 999999}.get\nE        +  and   3 = len({'10.0.0.5', '192.168.0.1', '192.168.0.2'})\nE        +    where {'10.0.0.5', '192.168.0.1', '192.168.0.2'} = set(['192.168.0.1', '192.168.0.2', '192.168.0.1', '10.0.0.5', '192.168.0.2', '10.0.0.5'])\n\n/tests/test_outputs.py:48: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_status_counts",
+                "status": "passed",
+                "duration": 0.00028104100056225434,
+                "start": 1783540229.1786284,
+                "stop": 1783540229.1789975,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_top_path",
+                "status": "passed",
+                "duration": 0.00020025000048917718,
+                "start": 1783540229.1790676,
+                "stop": 1783540229.1793263,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

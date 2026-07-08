@@ -1,0 +1,3 @@
+Skipping image OS validation for hb__5e3bde683c257a23e5fc50de1561f858: docker inspect returned 1
+Collecting main service artifacts
+Trial log-report__mqdacNc failed: No reward file found at jobs/2026-07-08__14-15-29/log-report__mqdacNc/verifier/reward.txt or jobs/2026-07-08__14-15-29/log-report__mqdacNc/verifier/reward.json
