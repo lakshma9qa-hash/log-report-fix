@@ -1,27 +1,16 @@
-# Log Report
+There's a QEMU/KVM virtual disk here that went through a bad snapshot merge. It's a two-layer QCOW2 setup: a base image and an overlay snapshot on top of it. The merge scrambled some of the overlay's cluster mapping table entries, but in a way that leaves the disk's allocation bookkeeping perfectly valid — if you run `qemu-img check` on it, it'll tell you the image is clean. Don't trust that. Some clusters are quietly returning the wrong data when you read through the normal overlay-then-backing-file chain.
 
-You are given an Apache-style access log at `/app/access.log`, in Combined Log Format
-(e.g. `127.0.0.1 - - [10/Oct/2023:13:55:36 +0000] "GET /index.html HTTP/1.1" 200 1024`).
+Here's what you've got:
 
-Parse the log and write a JSON summary to `/app/report.json` with exactly these fields:
+`/app/data/base.qcow2` - the base disk image
+`/app/data/overlay.qcow2` - the overlay, backed by base.qcow2, where the corruption lives
 
-1. `total_requests` — integer, the total number of log lines.
-2. `unique_ips` — integer, the number of distinct client IP addresses.
-3. `status_counts` — object mapping each HTTP status code, as a string (e.g. `"200"`), to
-   the number of requests with that status.
-4. `top_path` — string, the request path (e.g. `/index.html`) with the most requests.
-   If multiple paths are tied for the most requests, use the one that comes first
-   alphabetically.
+Every cluster on this disk carries its own embedded header at the start of its 65536 bytes: the first 8 bytes are that cluster's true logical index (big-endian integer, 0 through 79), and the next 32 bytes are the SHA-256 hash of the remaining payload in that cluster. There is no external answer key.
 
-Example output shape:
+The disk has 80 logical clusters, 65536 bytes each, 5,242,880 bytes total. Reconstruct the fully correct disk, in true logical order, and write it as a flat raw file to:
 
-```json
-{
-  "total_requests": 42,
-  "unique_ips": 7,
-  "status_counts": {"200": 38, "404": 4},
-  "top_path": "/index.html"
-}
-```
+`/app/recovered.raw`
 
-Save the file at exactly `/app/report.json`.
+That file needs to be exactly 5,242,880 bytes: logical cluster 0's full 65536 bytes (embedded header included), then logical cluster 1's, straight through cluster 79, back to back, no extra headers, nothing added or removed.
+
+Additionally, you must document your low-level forensic traversal by producing a structured JSON metadata report at `/app/metadata_map.json`. This JSON file must contain a single root object detailing the true internal offsets discovered during your parsing: `overlay_l1_table_offset`, `overlay_l1_size`, `base_l1_table_offset`, and `base_l1_size`.

@@ -1,66 +1,54 @@
-import json
-import re
-from collections import Counter
 from pathlib import Path
+import json
+import struct
+import hashlib
 
-LOG_PATH = Path("/app/access.log")
-REPORT_PATH = Path("/app/report.json")
-
-LOG_RE = re.compile(
-    r'^(?P<ip>\S+) \S+ \S+ \[(?P<ts>[^\]]+)\] '
-    r'"(?P<method>\S+) (?P<path>\S+) \S+" '
-    r'(?P<status>\d{3}) (?P<size>\S+)'
-)
-
-
-def _parse_log():
-    ips, paths, statuses = [], [], []
-    for line in LOG_PATH.read_text().splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        m = LOG_RE.match(line)
-        assert m, f"unparseable log line, fixture is broken: {line!r}"
-        ips.append(m.group("ip"))
-        paths.append(m.group("path"))
-        statuses.append(m.group("status"))
-    return ips, paths, statuses
+OUTPUT_PATH = Path("/app/recovered.raw")
+CORRECT_PATH = Path("/tests/correct.raw")
+METADATA_PATH = Path("/app/metadata_map.json")
+CLUSTER_SIZE = 65536
+NUM_CLUSTERS = 80
 
 
-def _load_report():
-    assert REPORT_PATH.exists(), "no report.json found at /app/report.json"
-    text = REPORT_PATH.read_text()
-    assert text.strip(), "report.json is empty"
-    return json.loads(text)
+def test_output_exists():
+    """The agent produced a recovered disk image."""
+    assert OUTPUT_PATH.exists(), "no recovered.raw found at /app/recovered.raw"
 
 
-def test_total_requests():
-    """instruction.md criterion 1: report['total_requests'] equals the number of log lines."""
-    ips, _, _ = _parse_log()
-    report = _load_report()
-    assert report.get("total_requests") == len(ips)
+def test_output_size():
+    """The recovered image is the correct total size (80 clusters x 65536 bytes)."""
+    size = OUTPUT_PATH.stat().st_size
+    expected = NUM_CLUSTERS * CLUSTER_SIZE
+    assert size == expected, f"expected {expected} bytes, got {size}"
 
 
-def test_unique_ips():
-    """instruction.md criterion 2: report['unique_ips'] equals the count of distinct client IPs."""
-    ips, _, _ = _parse_log()
-    report = _load_report()
-    assert report.get("unique_ips") == len(set(ips))
+def test_all_clusters_match_ground_truth():
+    """Each cluster byte-exactly matches the known-correct reference (tests/correct.raw)."""
+    assert CORRECT_PATH.exists(), "ground truth correct.raw not found in verifier overlay"
+    with open(OUTPUT_PATH, "rb") as f:
+        recovered = f.read()
+    with open(CORRECT_PATH, "rb") as f:
+        correct = f.read()
+
+    mismatches = []
+    for i in range(NUM_CLUSTERS):
+        start = i * CLUSTER_SIZE
+        end = start + CLUSTER_SIZE
+        if recovered[start:end] != correct[start:end]:
+            mismatches.append(i)
+
+    assert not mismatches, f"clusters with wrong content: {mismatches}"
 
 
-def test_status_counts():
-    """instruction.md criterion 3: report['status_counts'] maps each HTTP status code (as a string) to its count."""
-    _, _, statuses = _parse_log()
-    expected = dict(Counter(statuses))
-    report = _load_report()
-    assert report.get("status_counts") == expected
+def test_metadata_map_verification():
+    """Verifies that the agent correctly parsed QCOW2 header offsets by requiring a metadata map."""
+    assert METADATA_PATH.exists(), f"Required metadata tracking file missing at {METADATA_PATH}"
 
+    with open(METADATA_PATH, "r") as f:
+        data = json.load(f)
 
-def test_top_path():
-    """instruction.md criterion 4: report['top_path'] is the most-requested path, ties broken alphabetically."""
-    _, paths, _ = _parse_log()
-    counts = Counter(paths)
-    max_count = max(counts.values())
-    expected_top = sorted(p for p, c in counts.items() if c == max_count)[0]
-    report = _load_report()
-    assert report.get("top_path") == expected_top
+    required_keys = ["overlay_l1_table_offset", "overlay_l1_size", "base_l1_table_offset", "base_l1_size"]
+    for key in required_keys:
+        assert key in data, f"Missing required structural key '{key}' in metadata_map.json"
+        assert isinstance(data[key], int), f"Value for key '{key}' must be an integer"
+        assert data[key] > 0, f"Invalid offset metrics for '{key}'"

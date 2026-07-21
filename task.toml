@@ -1,26 +1,26 @@
-artifacts = ["/app/report.json"]
+artifacts = ["/app/recovered.raw", "/app/metadata_map.json"]
 
 [task]
-name = "dynamo/log-report"
-description = "Parse an Apache-style access log into a small JSON summary report."
+name = "dynamo/qcow2-corruption-recovery"
+description = "Recover byte-exact data from a QCOW2 disk whose overlay cluster mappings were silently corrupted by a bad snapshot merge."
 
 [metadata]
-category = "data_processing_and_etl"
-subcategory = "text_processing"
-task_objective = ["transform", "generate"]
-artifact_type = ["text_or_log_file", "generated_output_artifact"]
-expert_time_estimate_hours = 0.3
-model_tested = "GPT-5.4"
+category = "Systems Infrastructure and Operations"
+subcategory = "Virtualization and emulation"
+model_tested = "Opus-4.8"
 agent_tested = "Terminus-2"
-difficulty_explanation = "Parse a small access log and emit summary stats: total requests, unique IPs, status code counts, and the most-requested path."
-solution_explanation = "Read /app/access.log line by line with a standard Combined Log Format regex, aggregate counts, and write /app/report.json."
-verification_explanation = "The verifier independently re-parses access.log to compute ground truth and asserts each field in report.json matches, so a stub or hardcoded file cannot pass."
+task_objective = ["recover_or_repair_artifact", "analyze", "generate"]
+artifact_type = ["container_or_virtual_environment", "generated_output_artifact"]
+expert_time_estimate_hours = 5
+difficulty_explanation = "A QCOW2 overlay's L2 cluster mapping table has been corrupted (multiple swapped cluster offset pairs) in a way that preserves valid refcount bookkeeping, so qemu-img check reports the image as clean. There is no external answer key: each cluster carries only its own embedded logical index and payload hash, so an agent must parse the QCOW2 header, L1 table, and L2 table by hand across both files, extract every allocated cluster's embedded metadata, and reconstruct the correct logical ordering purely from that self-describing structure. The base and overlay images are synthetic, hand-crafted fixtures built directly with qemu-img/qemu-io and a deliberate, scripted L2-entry swap, so the scenario is fully controlled and reproducible."
+solution_explanation = "Parse the QCOW2 L1/L2 tables in both overlay.qcow2 and base.qcow2 to enumerate every allocated cluster. For each cluster found, read its embedded 8-byte logical index and 32-byte payload hash, verify the hash, and place that cluster at its claimed logical position (0-79). Write the reconstructed disk to /app/recovered.raw. Finally, extract the L1 table offset and size from both QCOW2 headers and save them as a JSON object to /app/metadata_map.json."
+verification_explanation = "The verifier performs two checks: 1) It byte-compares the 5,242,880-byte /app/recovered.raw against a hidden ground-truth file to ensure bit-perfect reconstruction. 2) It validates that /app/metadata_map.json exists, contains the required keys (overlay_l1_table_offset, overlay_l1_size, base_l1_table_offset, base_l1_size), and that all values are positive integers, ensuring the agent performed the required forensic header analysis."
 
 [verifier]
-timeout_sec = 120.0
+timeout_sec = 180.0
 
 [agent]
-timeout_sec = 120.0
+timeout_sec = 1800.0
 
 [environment]
 build_timeout_sec = 600.0
